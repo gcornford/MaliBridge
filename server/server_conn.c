@@ -193,6 +193,7 @@ static void device_cleanup(vkb_srv_table *t)
     t->real.vkDestroyDevice(t->device, NULL);
     vkb_qlock_device_destroy(t); /* server_qlock.c: the device's queue locks */
     vkb_pvsusp_device_destroy(t); /* server_pvsusp.c: its totals */
+    vkb_rpmerge_device_destroy(t); /* server_rpmerge.c: its totals */
 }
 
 void vkb_proc_cleanup(vkb_srv_proc *p)
@@ -1564,10 +1565,17 @@ void vkb_sv_vkEndCommandBuffer(vkb_srv_call *c)
         }
         __atomic_store_n(&c->conn->replay_total, total, __ATOMIC_RELAXED);
     }
+    vkb_rpmerge_stream_begin();
     while (s && pos + 8 <= len) {
         uint32_t id, n;
         memcpy(&id, s + pos, 4);
         memcpy(&n, s + pos + 4, 4);
+        if (vkb_rpmerge_skip(pos)) {
+            /* an end and a resuming begin that server_rpmerge.c joined into the instance before them */
+            pos += 8 + ((n + 7) & ~(size_t)7);
+            ncmds++;
+            continue;
+        }
         pos += 8;
         if (id >= VKB_CMD_COUNT || !is_stream_cmd(id) || n > len - pos) {
             VKB_ERR("command stream: bad entry (id %u, %u bytes) after %u commands", id, n, ncmds);
@@ -1614,7 +1622,7 @@ void vkb_sv_vkEndCommandBuffer(vkb_srv_call *c)
          * gets the batch's copies */
         if (vkb_emu_bc_batch_open && id != VKB_CMD_vkCmdCopyBufferToImage && id != VKB_CMD_vkCmdCopyBufferToImage2)
             vkb_emu_bcn_batch_flush();
-        vkb_srv_handlers[id](&sub);
+        if (id != VKB_CMD_vkCmdBeginRendering || !vkb_rpmerge_begin(&sub, s, len, pos, n)) vkb_srv_handlers[id](&sub);
         vkb_srv_current_cmd = vkb_cmd_names[VKB_CMD_vkEndCommandBuffer];
         if (id == VKB_CMD_vkCmdBindPipeline && (vkb_srv_replay_gfx != ll_g || vkb_srv_replay_comp != ll_c)) {
             uint64_t p = vkb_srv_replay_gfx != ll_g ? (ll_g = vkb_srv_replay_gfx) : (ll_c = vkb_srv_replay_comp);

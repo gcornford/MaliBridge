@@ -559,6 +559,13 @@ void vkb_qlock_device_destroy(vkb_srv_table *t);
 /* server_pvsusp.c (errata pv_suspend, PowerVR): suspended/resumed dynamic renderings reach the driver as whole passes */
 void vkb_pvsusp_device_init(vkb_srv_table *t);
 void vkb_pvsusp_device_destroy(vkb_srv_table *t);
+/* server_rpmerge.c (rp_merge): a suspended dynamic rendering resumed straight away in one command buffer is one pass */
+struct vkb_srv_call;
+void vkb_rpmerge_device_init(vkb_srv_table *t);
+void vkb_rpmerge_device_destroy(vkb_srv_table *t);
+void vkb_rpmerge_stream_begin(void);
+int vkb_rpmerge_skip(size_t hdr);
+int vkb_rpmerge_begin(struct vkb_srv_call *c, const uint8_t *s, size_t len, size_t pos, uint32_t n);
 void vkb_hang_device_destroy(vkb_srv_table *t);
 
 /* server_gpuprof.c */
