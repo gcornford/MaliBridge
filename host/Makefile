@@ -55,7 +55,7 @@ TESTS += pagesize_unit
 TESTS += pv3d_check
 TESTS += zinkname_check
 TESTS += faultsnap_check
-TESTS += pvsusp_check
+TESTS += pvsusp_check rpmerge_check
 
 all: $(OUT)/vkbridge-server $(OUT)/libvulkan_droidbridge.so $(OUT)/vkbridge_icd.json $(addprefix $(OUT)/,$(TESTS)) $(OUT)/libvkb_mali_profile.so \
 	$(OUT)/pcmem/libvkb_pcache_mem.so $(OUT)/pcmem/vkb_pcache_mem.json

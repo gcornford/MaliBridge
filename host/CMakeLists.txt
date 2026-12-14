@@ -199,6 +199,7 @@ set(CHECK_TESTS
     pvrdestroy_check
     pldedup_check
     pvsusp_check
+    rpmerge_check
     pvmutable_check
     imgstat_check
     pvbgra_check

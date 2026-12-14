@@ -706,6 +706,7 @@ void vkb_sv_vkCreateDevice(vkb_srv_call *c)
         } else {
             vkb_crashctx_test_init(t); /* host tests: a client's call faults at the driver, beneath everything */
             vkb_lost_device_init(t); /* beneath every layer: a lost device runs nothing more (server_lost.c) */
+            vkb_rpmerge_device_init(t); /* suspend/resume pairs in one command buffer: one pass (server_rpmerge.c) */
             vkb_pvsusp_device_init(t); /* PowerVR: suspended/resumed renderings reach the driver as whole passes (server_pvsusp.c) */
             vkb_qlock_device_init(t); /* beneath everything: every submit, the layers' own too, takes its queue's lock */
             vkb_mem_device_install(t); /* host: another driver's image requirements, beneath every layer */
@@ -800,6 +801,7 @@ void vkb_sv_vkDestroyDevice(vkb_srv_call *c)
     t->real.vkDestroyDevice(dev, NULL);
     vkb_qlock_device_destroy(t); /* server_qlock.c: the device's queue locks */
     vkb_pvsusp_device_destroy(t); /* server_pvsusp.c: its totals */
+    vkb_rpmerge_device_destroy(t); /* server_rpmerge.c: its totals */
     VKB_INFO("device %u destroyed", t->id);
     pthread_mutex_destroy(&t->lock);
     free(t);

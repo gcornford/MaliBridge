@@ -23,7 +23,7 @@ heapcap membudget asyncpipe fossilize viewport_check view3d viewchurn dynstate v
 divisor polygon polygon_off vkcube_wayland_dmabuf vkcube_wayland_shm vkcube_x11 gamescope
 divisor_g925 divisor_khr report_stall report_stuck report_cpu report_gpumem present_timeout zerocopy_nested server_hup crashline unbound_draw lost losthygiene lostcause faultarm memfault faultsnap endcb xfb_bind reqguard capgate capgate_unit divisor_dynanyway gshide
 featclamp envfile adapter unflagged eventstatus query querystuck gsexport dmabufsize dshape vtxlayout beginfail endfail secfail
-submitfail waitlost hungarm hangdisp fragdepth apicap ycbcr_swap driverid vidyn eds compilegate sparse a1zink envswitch poolfull heapleak lowmem imgstat heapkind exitheap pvrdestroy pldedup pvsusp pvrhang fcmeet pvmutable pvbgra pcachewedge gpuprof xclipse_zink syncfd asyncgap dmabufsync timeline imageless dabreg dmabufahb
+submitfail waitlost hungarm hangdisp fragdepth apicap ycbcr_swap driverid vidyn eds compilegate sparse a1zink envswitch poolfull heapleak lowmem imgstat heapkind exitheap pvrdestroy pldedup pvsusp rpmerge pvrhang fcmeet pvmutable pvbgra pcachewedge gpuprof xclipse_zink syncfd asyncgap dmabufsync timeline imageless dabreg dmabufahb
 xfb xfb_nofold hotpath wire pvnames importtype pvrange pagesize noflush pv3d zinkname
 poll reqcache fmtcache fastcreate cpuprof asynctimer querypoll asynclock syncmirror stale_frames bcn_budget bcn_convert bcn_mixcopy hitch bcauto bcsmall bcbudget bcupload bcfirst latency lagprobe framequeue
 presentwait present_block swapchain_churn present_path compileburst querystuck_burst describe dmaheap cores wlbind glglyph olddriver"
@@ -1142,6 +1142,10 @@ run_mode() {
     # PowerVR: suspended/resumed dynamic renderings reach the driver as whole passes (its submit faults on the chains, PIXEL-RE3)
     if want pvsusp; then
       timeout 180 ./pvsusp_test.sh >out/t-pvsusp.log 2>&1; result $? "pvsusp_test ($(tail -1 out/t-pvsusp.log))"
+    fi
+    # rp_merge: a suspended dynamic rendering resumed straight away in one command buffer is one pass (vkd3d-proton's tiler pairs)
+    if want rpmerge; then
+      timeout 180 ./rpmerge_test.sh >out/t-rpmerge.log 2>&1; result $? "rpmerge_test ($(tail -1 out/t-rpmerge.log))"
     fi
     # Where PowerVR's leftover destroy meets the GPU hang detector (fault-armed launches): no double destroy, next device made
     if want pvrhang; then
